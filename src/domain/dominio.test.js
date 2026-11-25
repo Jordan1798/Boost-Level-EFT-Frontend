@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { crearDatosIniciales } from '../data/inicial.js'
 import { carritoReducer } from './carrito.reducer.js'
-import { indicadores, resumirCarrito } from './precios.js'
+import { indicadores, resumirCarrito, tieneDescuento } from './precios.js'
 import { validarUsuario } from './validaciones.js'
 import { ErrorTienda } from './errores.js'
 import { usuarioValido } from '../test/factories.js'
@@ -42,6 +42,13 @@ describe('Reglas principales del carrito', () => {
     expect(invitado).toMatchObject({ subtotal: 59980, descuento: 0, total: 59980 })
     expect(registrado).toMatchObject({ subtotal: 59980, descuento: 11996, total: 47984 })
   })
+
+  it('aplica la ayuda visual solo a CLIENTE activo con dominio exacto duoc.cl', () => {
+    expect(tieneDescuento({ activo: true, rol: 'cliente', correo: 'ALUMNO@DUOC.CL ' })).toBe(true)
+    expect(tieneDescuento({ activo: true, rol: 'cliente', correo: 'persona@profesor.duoc.cl' })).toBe(false)
+    expect(tieneDescuento({ activo: true, rol: 'vendedor', correo: 'persona@duoc.cl' })).toBe(false)
+    expect(tieneDescuento({ activo: false, rol: 'cliente', correo: 'persona@duoc.cl' })).toBe(false)
+  })
 })
 
 describe('Validación y reportes', () => {
@@ -51,6 +58,23 @@ describe('Validación y reportes', () => {
     const usuario = validarUsuario(datos, [], null, new Date(2026, 9, 26))
 
     expect(usuario).toEqual({ run: '12345678K', correo: 'prueba@duoc.cl' })
+  })
+
+  it('acepta RUN con y sin separadores y compara duplicados normalizados', () => {
+    const datos = { ...usuarioValido, run: '12.345.678-k' }
+    expect(validarUsuario(datos, [], null, new Date(2026, 9, 26)).run).toBe('12345678K')
+    try {
+      validarUsuario({ ...datos, run: '12345678K' }, [{ id: 'existente', run: '12.345.678-k' }], null, new Date(2026, 9, 26))
+      throw new Error('Se esperaba un RUN duplicado')
+    } catch (error) {
+      expect(error.campos.run).toBe('Ese RUN ya está registrado.')
+    }
+    try {
+      validarUsuario({ ...datos, run: '12.34-5678-K' }, [], null, new Date(2026, 9, 26))
+      throw new Error('Se esperaba un RUN inválido')
+    } catch (error) {
+      expect(error.campos.run).toMatch(/puntos y guion/)
+    }
   })
 
   it('rechaza el registro de un menor de edad', () => {

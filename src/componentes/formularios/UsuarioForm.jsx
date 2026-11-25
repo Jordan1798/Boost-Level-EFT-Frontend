@@ -45,8 +45,8 @@ export default function UsuarioForm({ inicial = {}, onGuardar, textoBoton, apiMo
       <ErrorMensaje error={error} />
       <p className="microcopy mb-4">
         {apiMode
-          ? 'La contraseña debe tener al menos 12 caracteres. El RUN se valida por formato, sin comprobar identidad.'
-          : 'Usa exclusivamente datos y claves ficticias. El RUN se valida por formato, sin comprobar identidad.'}
+          ? 'La contraseña debe tener al menos 12 caracteres. Ingresa el RUN con o sin puntos y guion; el formato no comprueba identidad.'
+          : 'Usa exclusivamente datos y claves ficticias. Ingresa el RUN con o sin puntos y guion; el formato no comprueba identidad.'}
       </p>
       <div className="row">
         {campos.map(([key, label, type, maxLength]) => (
