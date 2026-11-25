@@ -1,5 +1,5 @@
 import useApp from '../../hooks/useApp.js'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLocation, Link, NavLink, Outlet } from 'react-router'
 import { resumirCarrito } from '../../domain/precios.js'
 
@@ -15,11 +15,21 @@ export default function Layout() {
   const [menu, setMenu] = useState(false)
   const [confirmar, setConfirmar] = useState(false)
   const location = useLocation()
+  const rutaAnterior = useRef(location.pathname)
   const cantidad = resumirCarrito(estado, usuario).cantidad
   useEffect(() => {
     setMenu(false)
     window.scrollTo?.(0, 0)
+    if (rutaAnterior.current !== location.pathname) setAviso(null)
+    rutaAnterior.current = location.pathname
   }, [location.pathname])
+  useEffect(() => {
+    if (!aviso) return undefined
+    const temporizador = window.setTimeout(() => {
+      setAviso((actual) => actual === aviso ? null : actual)
+    }, aviso.tipo === 'success' ? 3000 : 5000)
+    return () => window.clearTimeout(temporizador)
+  }, [aviso, setAviso])
   return (
     <>
       <a
@@ -62,7 +72,7 @@ export default function Layout() {
             {usuario ? (
               <>
                 <Link
-                  to={usuario.rol === 'admin' ? '/admin' : '/productos'}
+                  to={usuario.rol === 'admin' ? '/admin' : '/mi-cuenta'}
                   className="account-link"
                   aria-label={usuario.nombre}
                 >

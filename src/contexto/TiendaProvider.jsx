@@ -18,7 +18,7 @@ export default function TiendaProvider({ children, repository, apiMode = false }
   // El repositorio avisa solo después de guardar correctamente el cambio completo.
   useEffect(() => repo.suscribir(() => setSnapshot(repo.getSnapshot())), [repo])
   const [aviso, setAviso] = useState(null)
-  const [apiEstado, setApiEstado] = useState({ cargando: false, error: null, usuarios: [], pedidos: [] })
+  const [apiEstado, setApiEstado] = useState({ cargando: Boolean(apiMode), cargado: false, error: null, usuarios: [], pedidos: [] })
   async function cargarDatosApi(usuario = null) {
     setApiEstado((actual) => ({ ...actual, cargando: true, error: null }))
     try {
@@ -41,16 +41,16 @@ export default function TiendaProvider({ children, repository, apiMode = false }
         pedidos = (await boostLevelApi.listarMisCompras()).map(mapearVenta)
       }
       repo.reemplazarCatalogo(categoriasFinales, productos)
-      setApiEstado({ cargando: false, error: null, usuarios, pedidos })
+      setApiEstado({ cargando: false, cargado: true, error: null, usuarios, pedidos })
       return { ok: true }
     } catch (error) {
       const detalle = mensajeApi(error)
-      setApiEstado((actual) => ({ ...actual, cargando: false, error: detalle }))
+      setApiEstado((actual) => ({ ...actual, cargando: false, cargado: false, error: detalle }))
       return { ok: false, error: detalle }
     }
   }
   function actualizarPrivado(cambio) {
-    setApiEstado((actual) => ({ ...actual, ...cambio }))
+    setApiEstado((actual) => ({ ...actual, ...(typeof cambio === 'function' ? cambio(actual) : cambio) }))
   }
   useEffect(() => {
     if (apiMode) void cargarDatosApi()
