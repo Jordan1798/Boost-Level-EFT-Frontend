@@ -6,7 +6,7 @@ import Estado from '../../componentes/administracion/Estado.jsx'
 import BajaButton from '../../componentes/administracion/BajaButton.jsx'
 
 export default function UsuariosPage() {
-  const { estado, servicios, notificar } = useApp()
+  const { estado, servicios, notificar, usuario } = useApp()
   return (
     <>
       <PageTitle
@@ -40,7 +40,9 @@ export default function UsuariosPage() {
                 <BajaButton
                   activo={u.activo}
                   nombre={u.nombre}
-                  onBaja={() => notificar(servicios.desactivarUsuario(u.id), 'Usuario desactivado.')}
+                  deshabilitado={u.id === usuario?.id}
+                  onActivar={() => notificar(servicios.cambiarEstadoUsuario(u.id, true), 'Usuario activado.')}
+                  onDesactivar={() => notificar(servicios.cambiarEstadoUsuario(u.id, false), 'Usuario desactivado y sesiones revocadas.')}
                 />
               </div>
             </td>

@@ -59,7 +59,8 @@ export default function ProductosPage() {
                     <BajaButton
                       activo={p.activo}
                       nombre={p.nombre}
-                      onBaja={() => notificar(servicios.desactivarProducto(p.id), 'Producto desactivado.')}
+                      onActivar={() => notificar(servicios.cambiarEstadoProducto(p.id, true), 'Producto activado.')}
+                      onDesactivar={() => notificar(servicios.cambiarEstadoProducto(p.id, false), 'Producto desactivado.')}
                     />
                   </>
                 )}

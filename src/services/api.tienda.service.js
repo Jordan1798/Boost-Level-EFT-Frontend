@@ -59,12 +59,39 @@ export function crearServiciosApi(repo, {
     desactivarProducto(id) {
       return ejecutar(() => boostLevelApi.desactivarProducto(id))
     },
+    cambiarEstadoProducto(id, activo) {
+      return ejecutar(async () => {
+        const data = await boostLevelApi.cambiarEstadoProducto(id, activo)
+        const actualizado = { ...data, categoriaId: data.categoriaId }
+        repo.actualizar((estado) => ({
+          ...estado,
+          productos: estado.productos.map((item) => item.id === id ? { ...item, ...actualizado } : item),
+        }))
+        return actualizado
+      })
+    },
+    subirImagenProducto(archivo) {
+      try {
+        return boostLevelApi.subirImagenProducto(archivo).then((data) => ({ ok: true, data }))
+          .catch(resultadoError)
+      } catch (error) { return Promise.resolve(resultadoError(error)) }
+    },
     guardarCategoria(nombre, id = null) {
       const body = { nombre: nombre.trim() }
       return ejecutar(() => id ? boostLevelApi.actualizarCategoria(id, body) : boostLevelApi.crearCategoria(body))
     },
     desactivarCategoria(id) {
       return ejecutar(() => boostLevelApi.desactivarCategoria(id))
+    },
+    cambiarEstadoCategoria(id, activo) {
+      return ejecutar(async () => {
+        const data = await boostLevelApi.cambiarEstadoCategoria(id, activo)
+        repo.actualizar((estado) => ({
+          ...estado,
+          categorias: estado.categorias.map((item) => item.id === id ? { ...item, ...data } : item),
+        }))
+        return data
+      })
     },
     guardarUsuario(datos, id = null) {
       const payload = {
@@ -92,6 +119,15 @@ export function crearServiciosApi(repo, {
     desactivarUsuario(id) {
       return ejecutar(() => boostLevelApi.desactivarUsuario(id))
     },
+    cambiarEstadoUsuario(id, activo) {
+      return ejecutar(async () => {
+        const actualizado = mapearUsuario(await boostLevelApi.cambiarEstadoUsuario(id, activo))
+        actualizarPrivado((estado) => ({
+          usuarios: estado.usuarios.map((item) => item.id === id ? actualizado : item),
+        }))
+        return actualizado
+      })
+    },
     guardarPerfil(datos) {
       return ejecutar(async () => {
         const respuesta = await boostLevelApi.actualizarPerfil(usuario, datos)
@@ -101,5 +137,23 @@ export function crearServiciosApi(repo, {
         return actualizado
       })
     },
+    async obtenerPerfilPropio() {
+      try {
+        const data = mapearUsuario(await boostLevelApi.obtenerMiPerfil())
+        return { ok: true, data }
+      } catch (error) { return resultadoError(error) }
+    },
+    async guardarDatosPropios(datos) {
+      try {
+        const actualizado = mapearUsuario(await boostLevelApi.actualizarMiPerfil(datos))
+        actualizarSesion(actualizado)
+        return { ok: true, data: actualizado }
+      } catch (error) { return resultadoError(error) }
+    },
+    async obtenerBoletaPropia(id) {
+      try { return { ok: true, data: mapearVenta(await boostLevelApi.obtenerMiCompra(id)) } }
+      catch (error) { return resultadoError(error) }
+    },
   }
+
 }

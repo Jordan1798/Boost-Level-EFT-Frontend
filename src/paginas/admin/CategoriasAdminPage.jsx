@@ -83,7 +83,8 @@ export default function CategoriasAdminPage() {
                 <BajaButton
                   activo={c.activo}
                   nombre={c.nombre}
-                  onBaja={() => notificar(servicios.desactivarCategoria(c.id), 'Categoría desactivada.')}
+                  onActivar={() => notificar(servicios.cambiarEstadoCategoria(c.id, true), 'Categoría activada.')}
+                  onDesactivar={() => notificar(servicios.cambiarEstadoCategoria(c.id, false), 'Categoría desactivada.')}
                 />
               </div>
             </td>

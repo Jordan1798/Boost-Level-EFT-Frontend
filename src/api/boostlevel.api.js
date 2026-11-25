@@ -55,6 +55,21 @@ export const boostLevelApi = {
   async listarMisCompras() {
     return (await http.get('/compras/mias')).data
   },
+  async obtenerMiCompra(id) {
+    return (await http.get(`/compras/mias/${encodeURIComponent(id)}`)).data
+  },
+  async obtenerMiPerfil() {
+    return (await http.get('/auth/perfil')).data
+  },
+  async actualizarMiPerfil(datos) {
+    return (await http.put('/auth/perfil', {
+      nombre: datos.nombre,
+      apellidos: datos.apellidos,
+      region: datos.region ?? datos.regionId,
+      comuna: datos.comuna ?? datos.comunaId,
+      direccion: datos.direccion,
+    })).data
+  },
   async listarProductosAdmin() {
     return (await http.get('/admin/productos')).data
   },
@@ -79,6 +94,14 @@ export const boostLevelApi = {
   async desactivarProducto(id) {
     return http.delete(`/productos/${encodeURIComponent(id)}`)
   },
+  async cambiarEstadoProducto(id, activo) {
+    return (await http.patch(`/productos/${encodeURIComponent(id)}/estado`, { activo })).data
+  },
+  async subirImagenProducto(archivo) {
+    const formulario = new FormData()
+    formulario.append('archivo', archivo)
+    return (await http.post('/productos/imagenes', formulario, { headers: { 'Content-Type': 'multipart/form-data' } })).data
+  },
   async crearCategoria(datos) {
     return (await http.post('/categorias', datos)).data
   },
@@ -87,6 +110,9 @@ export const boostLevelApi = {
   },
   async desactivarCategoria(id) {
     return http.delete(`/categorias/${encodeURIComponent(id)}`)
+  },
+  async cambiarEstadoCategoria(id, activo) {
+    return (await http.patch(`/categorias/${encodeURIComponent(id)}/estado`, { activo })).data
   },
   async crearUsuario(datos) {
     return (await http.post('/admin/usuarios', datos)).data
@@ -108,5 +134,8 @@ export const boostLevelApi = {
   },
   async desactivarUsuario(id) {
     return http.delete(`/admin/usuarios/${encodeURIComponent(id)}`)
+  },
+  async cambiarEstadoUsuario(id, activo) {
+    return (await http.patch(`/admin/usuarios/${encodeURIComponent(id)}/estado`, { activo })).data
   },
 }
