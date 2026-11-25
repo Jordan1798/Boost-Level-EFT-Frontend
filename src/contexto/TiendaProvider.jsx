@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useRef, useState, useEffect } from 'react'
 import { crearRepositorio } from '../repositories/tienda.repository.js'
 import { crearStorage } from '../repositories/storage.adapter.js'
 import { boostLevelApi } from '../api/boostlevel.api.js'
@@ -19,7 +19,9 @@ export default function TiendaProvider({ children, repository, apiMode = false }
   useEffect(() => repo.suscribir(() => setSnapshot(repo.getSnapshot())), [repo])
   const [aviso, setAviso] = useState(null)
   const [apiEstado, setApiEstado] = useState({ cargando: Boolean(apiMode), cargado: false, error: null, usuarios: [], pedidos: [] })
-  async function cargarDatosApi(usuario = null) {
+  const solicitudActual = useRef(0)
+  const cargarDatosApi = useCallback(async (usuario = null) => {
+    const numeroSolicitud = ++solicitudActual.current
     setApiEstado((actual) => ({ ...actual, cargando: true, error: null }))
     try {
       const [categorias, productosPublicos] = await Promise.all([
@@ -40,21 +42,20 @@ export default function TiendaProvider({ children, repository, apiMode = false }
       } else if (usuario?.rol === 'cliente') {
         pedidos = (await boostLevelApi.listarMisCompras()).map(mapearVenta)
       }
+      if (numeroSolicitud !== solicitudActual.current) return { ok: true, obsoleta: true }
       repo.reemplazarCatalogo(categoriasFinales, productos)
       setApiEstado({ cargando: false, cargado: true, error: null, usuarios, pedidos })
       return { ok: true }
     } catch (error) {
+      if (numeroSolicitud !== solicitudActual.current) return { ok: true, obsoleta: true }
       const detalle = mensajeApi(error)
       setApiEstado((actual) => ({ ...actual, cargando: false, cargado: false, error: detalle }))
       return { ok: false, error: detalle }
     }
-  }
+  }, [repo])
   function actualizarPrivado(cambio) {
     setApiEstado((actual) => ({ ...actual, ...(typeof cambio === 'function' ? cambio(actual) : cambio) }))
   }
-  useEffect(() => {
-    if (apiMode) void cargarDatosApi()
-  }, [apiMode, repo])
   const estado = apiMode
     ? { ...snapshot.estado, usuarios: apiEstado.usuarios, pedidos: apiEstado.pedidos }
     : snapshot.estado

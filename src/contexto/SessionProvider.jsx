@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import TiendaContext from './TiendaContext.js'
 
 import { crearStorage } from '../repositories/storage.adapter.js'
@@ -15,12 +15,15 @@ export default function SessionProvider({ children, sessionStorage, apiMode = fa
   const [storage] = useState(() => sessionStorage || crearStorage(() => window.sessionStorage))
   const [sesion, setSesion] = useState(() => leerSesion(storage))
   const [usuarioApi, setUsuarioApi] = useState(() => (apiMode && leerAccessToken() ? leerUsuario() : null))
+  const cargaInicialRef = useRef(false)
   const usuario = apiMode
     ? usuarioApi
     : estado.usuarios.find((u) => u.id === sesion.usuarioId && u.activo) || null
   useEffect(() => {
-    if (apiMode && usuarioApi) void cargarDatosApi(usuarioApi)
-  }, [apiMode])
+    if (!apiMode || cargaInicialRef.current) return
+    cargaInicialRef.current = true
+    void cargarDatosApi(usuarioApi)
+  }, [apiMode, usuarioApi, cargarDatosApi])
   function login(correo, clave) {
     if (apiMode) {
       return (async () => {

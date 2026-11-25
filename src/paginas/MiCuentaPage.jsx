@@ -76,9 +76,12 @@ export default function MiCuentaPage({ adminPanel = false } = {}) {
     </section>
     {usuario?.rol === 'cliente' && <section className="panel" aria-labelledby="historial-titulo">
       <h2 id="historial-titulo">Historial de compras</h2>
-      {apiMode && apiEstado.cargando ? <p role="status">Cargando compras…</p> : compras.length ? <div className="table-responsive"><table className="table"><thead><tr><th>Comprobante</th><th>Fecha</th><th>Estado</th><th>Total</th><th></th></tr></thead>
+      {apiMode && apiEstado.cargando ? <p role="status">Cargando historial...</p>
+        : apiMode && apiEstado.error ? <div role="alert"><strong>No fue posible cargar el historial.</strong> {apiEstado.error.mensaje}</div>
+          : apiMode && !apiEstado.cargado ? <p role="status">Cargando historial...</p>
+            : compras.length ? <div className="table-responsive"><table className="table"><thead><tr><th>Comprobante</th><th>Fecha</th><th>Estado</th><th>Total</th><th></th></tr></thead>
         <tbody>{compras.map((compra) => <tr key={compra.id}><td>#{compra.id.slice(0, 8).toUpperCase()}</td><td>{fechaCorta(compra.creadoEn)}</td><td>{compra.estado}</td><td>{moneda(compra.total)}</td><td><button className="btn btn-sm btn-outline-light" onClick={() => void verBoleta(compra.id)}>Ver comprobante</button></td></tr>)}</tbody></table></div>
-        : <p className="text-secondary">Aún no tienes compras confirmadas.</p>}
+              : <p className="text-secondary">Aún no tienes compras confirmadas.</p>}
       {boletaError && <ErrorMensaje error={boletaError} />}
       {boleta && <div className="mt-4"><Comprobante pedido={boleta} /></div>}
     </section>}

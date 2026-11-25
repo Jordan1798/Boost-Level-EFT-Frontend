@@ -20,7 +20,7 @@ describe('Mi cuenta del cliente', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.useApp.mockReturnValue({ usuario: perfil, estado: { pedidos: [] }, apiMode: true,
-      apiEstado: { cargando: false, pedidos: [compra] }, servicios: services, notificar: vi.fn() })
+      apiEstado: { cargando: false, cargado: true, error: null, pedidos: [compra] }, servicios: services, notificar: vi.fn() })
   })
 
   it('carga el perfil propio, guarda campos editables y muestra la boleta del historial', async () => {
@@ -48,7 +48,7 @@ describe('Mi cuenta del cliente', () => {
     const perfilServidor = { ...perfil, id: `${rol}-1`, nombre: 'Nombre persistido', apellidos: 'Apellido guardado',
       regionId: 'Valparaíso', comunaId: 'Viña del Mar', direccion: 'Avenida 123', rol }
     mocks.useApp.mockReturnValue({ usuario: usuarioSesion, estado: { pedidos: [] }, apiMode: true,
-      apiEstado: { cargando: false, pedidos: [] }, servicios: services, notificar: vi.fn() })
+      apiEstado: { cargando: false, cargado: true, error: null, pedidos: [] }, servicios: services, notificar: vi.fn() })
 
     render(<MiCuentaPage adminPanel={adminPanel} />)
     expect(screen.getByRole('status')).toHaveTextContent('Cargando perfil')
@@ -72,5 +72,32 @@ describe('Mi cuenta del cliente', () => {
     render(<MiCuentaPage />)
     expect(await screen.findByText('Perfil no disponible.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Apellidos')).not.toBeInTheDocument()
+  })
+
+  it('muestra el estado de carga del historial y no lo confunde con uno vacío', () => {
+    services.obtenerPerfilPropio.mockReturnValueOnce(new Promise(() => {}))
+    mocks.useApp.mockReturnValue({ usuario: perfil, estado: { pedidos: [] }, apiMode: true,
+      apiEstado: { cargando: true, cargado: false, error: null, pedidos: [] }, servicios: services, notificar: vi.fn() })
+    render(<MiCuentaPage />)
+    expect(screen.getByText('Cargando historial...')).toBeInTheDocument()
+    expect(screen.queryByText('Aún no tienes compras confirmadas.')).not.toBeInTheDocument()
+  })
+
+  it('distingue un error de consulta de un historial vacío', () => {
+    services.obtenerPerfilPropio.mockReturnValueOnce(new Promise(() => {}))
+    mocks.useApp.mockReturnValue({ usuario: perfil, estado: { pedidos: [] }, apiMode: true,
+      apiEstado: { cargando: false, cargado: false, error: { mensaje: 'No fue posible conectar.' }, pedidos: [] }, servicios: services, notificar: vi.fn() })
+    render(<MiCuentaPage />)
+    expect(screen.getByRole('alert')).toHaveTextContent('No fue posible cargar el historial.')
+    expect(screen.getByRole('alert')).toHaveTextContent('No fue posible conectar.')
+    expect(screen.queryByText('Aún no tienes compras confirmadas.')).not.toBeInTheDocument()
+  })
+
+  it('muestra historial vacío solo después de una respuesta exitosa vacía', () => {
+    services.obtenerPerfilPropio.mockReturnValueOnce(new Promise(() => {}))
+    mocks.useApp.mockReturnValue({ usuario: perfil, estado: { pedidos: [] }, apiMode: true,
+      apiEstado: { cargando: false, cargado: true, error: null, pedidos: [] }, servicios: services, notificar: vi.fn() })
+    render(<MiCuentaPage />)
+    expect(screen.getByText('Aún no tienes compras confirmadas.')).toBeInTheDocument()
   })
 })
