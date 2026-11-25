@@ -39,4 +39,4 @@ Vitest usa proveedores de prueba EP2 y no se conecta a Supabase. Para contratos,
 
 ## Alojamiento
 
-`npm run build` genera `dist/`. El alojamiento debe devolver `index.html` para las rutas de BrowserRouter. El despliegue en AWS permanece pendiente.
+`npm run build` genera `dist/`. El alojamiento debe devolver `index.html` para las rutas de BrowserRouter. La aplicación está desplegada con HTTPS en AWS; producción sirve el bundle bajo el mismo origen y configura Axios con `/api/v1`. La topología y los pasos de actualización están en [`../docs/DEPLIEGUE_AWS.md`](../docs/DEPLIEGUE_AWS.md).
