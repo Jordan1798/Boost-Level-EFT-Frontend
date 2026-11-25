@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { renderApp } from './test/renderApp.jsx'
@@ -143,6 +143,28 @@ describe('TC-09/10/11: checkout y resultados', () => {
   })
 })
 describe('TC-12/15/17: cuentas, sesión y reglas de acceso', () => {
+  it('el nombre de un CLIENTE abre Mi cuenta', () => {
+    renderApp('/productos', { sesion: 'cliente-demo' })
+    fireEvent.click(screen.getByRole('link', { name: 'Cliente' }))
+    expect(screen.getByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Historial de compras' })).toBeInTheDocument()
+  })
+
+  it('el nombre de un VENDEDOR abre su perfil personal sin historial de cliente', () => {
+    renderApp('/productos', {
+      sesion: 'vendedor-demo',
+      editar: (estado) => estado.usuarios.push({
+        id: 'vendedor-demo', run: null, nombre: 'Vendedor', apellidos: 'Demo', correo: 'vendedor@gmail.com',
+        claveDemo: CLAVE_TEST, fechaNacimiento: null, regionId: 'Metropolitana de Santiago',
+        comunaId: 'Santiago', direccion: 'Dirección ficticia 789', rol: 'vendedor', activo: true,
+      }),
+    })
+    fireEvent.click(screen.getByRole('link', { name: 'Vendedor' }))
+    expect(screen.getByRole('heading', { name: 'Mi cuenta' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Datos personales' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Historial de compras' })).not.toBeInTheDocument()
+  })
+
   it('registro exige datos y crea cliente utilizable en login', async () => {
     const { repo } = renderApp('/registro')
     pulsar('Crear cuenta demo')
@@ -233,6 +255,9 @@ describe('TC-14 y TI-06/08/09: administración', () => {
     fireEvent.click(within(fila).getByRole('button', { name: 'Desactivar' }))
     pulsar('Confirmar')
     expect(repo.leerEstado().productos[0].activo).toBe(false)
+    fireEvent.click(within(fila).getByRole('button', { name: 'Activar' }))
+    pulsar('Confirmar')
+    expect(repo.leerEstado().productos[0].activo).toBe(true)
   })
   it('categorías valida, crea, edita, cancela y desactiva una categoría vacía', () => {
     const { repo } = renderApp('/admin/categorias', { sesion: 'admin-demo' })
@@ -250,6 +275,9 @@ describe('TC-14 y TI-06/08/09: administración', () => {
     fireEvent.click(within(fila).getByRole('button', { name: 'Desactivar' }))
     pulsar('Confirmar')
     expect(repo.leerEstado().categorias.at(-1)).toMatchObject({ nombre: 'Renombrada', activo: false })
+    fireEvent.click(within(fila).getByRole('button', { name: 'Activar' }))
+    pulsar('Confirmar')
+    expect(repo.leerEstado().categorias.at(-1).activo).toBe(true)
   })
   it('crea cliente desde admin, muestra detalle/historial y permite edición y baja', () => {
     const { repo } = renderApp('/admin/usuarios/nuevo', { sesion: 'admin-demo' })
@@ -269,20 +297,39 @@ describe('TC-14 y TI-06/08/09: administración', () => {
       activo: false,
       nombre: 'Modificado',
     })
+    fila = screen.getByText('prueba@duoc.cl').closest('tr')
+    fireEvent.click(within(fila).getByRole('button', { name: 'Activar' }))
+    pulsar('Confirmar')
+    expect(repo.leerEstado().usuarios.find((u) => u.id === cliente.id).activo).toBe(true)
   })
-  it('perfil guarda campos permitidos y muestra errores reales', () => {
+  it('valida el formato y tamaño al seleccionar una imagen nueva', () => {
+    renderApp('/admin/productos/nuevo', { sesion: 'admin-demo' })
+    const archivoInvalido = new File(['contenido'], 'imagen.txt', { type: 'text/plain' })
+    fireEvent.change(screen.getByLabelText('Seleccionar imagen nueva'), { target: { files: [archivoInvalido] } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Selecciona un archivo JPG, PNG o WEBP')
+    const archivoGrande = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'imagen.png', { type: 'image/png' })
+    fireEvent.change(screen.getByLabelText('Seleccionar imagen nueva'), { target: { files: [archivoGrande] } })
+    expect(screen.getByRole('alert')).toHaveTextContent('La imagen supera el límite de 5 MB')
+  })
+  it('muestra vista previa de la imagen seleccionada sin guardarla todavía', async () => {
+    vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:preview-imagen'), revokeObjectURL: vi.fn() })
+    renderApp('/admin/productos/nuevo', { sesion: 'admin-demo' })
+    const archivo = new File(['jpeg'], 'foto.jpg', { type: 'image/jpeg' })
+    fireEvent.change(screen.getByLabelText('Seleccionar imagen nueva'), { target: { files: [archivo] } })
+    expect(await screen.findByAltText('Vista previa de la imagen del producto')).toHaveAttribute('src', 'blob:preview-imagen')
+    vi.unstubAllGlobals()
+  })
+  it('perfil guarda campos permitidos y muestra errores reales', async () => {
     const { repo } = renderApp('/admin/perfil', { sesion: 'admin-demo' })
     escribir('Nombre', '')
     pulsar('Guardar perfil')
-    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
     escribir('Nombre', 'Administrador')
     escribir('Dirección', 'Ficticia 789')
     pulsar('Guardar perfil')
-    expect(repo.leerEstado().usuarios[0]).toMatchObject({
-      nombre: 'Administrador',
-      direccion: 'Ficticia 789',
-      rol: 'admin',
-    })
+    await waitFor(() => expect(repo.leerEstado().usuarios[0]).toMatchObject({
+      nombre: 'Administrador', direccion: 'Ficticia 789', rol: 'admin',
+    }))
   })
 })
 describe('TC-18 y revisión de navegación/contenido', () => {

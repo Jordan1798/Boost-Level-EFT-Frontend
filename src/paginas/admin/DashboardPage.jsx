@@ -7,7 +7,7 @@ import { Link } from 'react-router'
 import PedidosPage from './PedidosPage.jsx'
 
 export default function DashboardPage({ reporte = false }) {
-  const { estado } = useApp()
+  const { estado, apiMode, apiEstado, cargarDatosApi, usuario } = useApp()
   const datos = indicadores(estado)
   return (
     <>
@@ -15,6 +15,24 @@ export default function DashboardPage({ reporte = false }) {
         eyebrow="ADMINISTRACIÓN"
         titulo={reporte ? 'Reportes de la tienda' : 'Todo tu equipo, bajo control.'}
       />
+      {apiMode && apiEstado.cargando && (
+        <div className="panel mb-4" role="status" aria-live="polite">Cargando ventas, pedidos y stock desde el backend…</div>
+      )}
+      {apiMode && apiEstado.error && (
+        <div className="alert alert-danger mb-4" role="alert">
+          <strong>No fue posible cargar el panel.</strong> {apiEstado.error.mensaje}
+          <button className="btn btn-sm btn-outline-danger ms-3" onClick={() => void cargarDatosApi(usuario)}>Reintentar</button>
+        </div>
+      )}
+      {apiMode && apiEstado.cargado && !apiEstado.error && (
+        <div className="alert alert-success mb-4" role="status">
+          Datos cargados correctamente. {datos.pedidos.length === 0 ? 'No hay pedidos registrados todavía.' : `${datos.pedidos.length} pedido(s) cargado(s).`}
+        </div>
+      )}
+      {apiMode && !apiEstado.cargado && !apiEstado.cargando && !apiEstado.error && (
+        <div className="panel mb-4" role="status">Aún no hay datos cargados.</div>
+      )}
+      {(!apiMode || apiEstado.cargado) && !apiEstado.error && <>
       <div className="row g-3 mb-4">
         {[
           ['Ventas simuladas', moneda(datos.ventas)],
@@ -33,7 +51,7 @@ export default function DashboardPage({ reporte = false }) {
       <div className="panel mb-4">
         <h2>Información para decidir</h2>
         <p className="text-secondary">
-          Los indicadores se calculan desde los pedidos confirmados y el stock guardado en esta demostración.
+          Los indicadores se calculan desde los pedidos confirmados y el stock recibido desde el backend.
           Los intentos rechazados no suman ventas.
         </p>
         <div className="d-flex gap-3 flex-wrap">
@@ -46,6 +64,7 @@ export default function DashboardPage({ reporte = false }) {
         </div>
       </div>
       <PedidosPage compacto />
+      </>}
     </>
   )
 }
