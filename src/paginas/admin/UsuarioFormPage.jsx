@@ -7,9 +7,12 @@ import UsuarioForm from '../../componentes/formularios/UsuarioForm.jsx'
 
 export default function UsuarioFormPage() {
   const { id } = useParams()
-  const { estado, servicios, notificar, apiMode } = useApp()
+  const { estado, servicios, notificar, apiMode, apiEstado } = useApp()
   const navigate = useNavigate()
   const u = estado.usuarios.find((x) => x.id === id)
+  if (id && !u && apiMode && apiEstado?.cargando) {
+    return <main className="container py-5" role="status">Cargando usuario…</main>
+  }
   if (id && !u) return <NoEncontrado titulo="Usuario no encontrado" />
   function guardar(datos) {
     const result = servicios.guardarUsuario(datos, id || null)
@@ -26,7 +29,7 @@ export default function UsuarioFormPage() {
       <PageTitle eyebrow="USUARIOS" titulo={id ? 'Editar usuario' : 'Nuevo usuario'} />
       <section className="panel">
         <UsuarioForm
-          key={id || 'nuevo'}
+          key={id ? `${id}-${u?.id || ''}` : 'nuevo'}
           inicial={u}
           onGuardar={guardar}
           textoBoton={apiMode ? 'Guardar usuario' : 'Guardar cliente'}

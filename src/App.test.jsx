@@ -167,6 +167,9 @@ describe('TC-12/15/17: cuentas, sesión y reglas de acceso', () => {
 
   it('registro exige datos y crea cliente utilizable en login', async () => {
     const { repo } = renderApp('/registro')
+    expect(
+      screen.getByText('Obtén un 20 % de descuento en tus compras al iniciar sesión con tu correo institucional @duoc.cl.'),
+    ).toBeInTheDocument()
     pulsar('Crear cuenta demo')
     expect(screen.getByRole('alert')).toHaveTextContent('Revisa los campos')
     camposUsuario()

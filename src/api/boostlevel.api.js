@@ -1,6 +1,5 @@
 import { http } from './http.js'
-import { guardarTokens, guardarUsuario, limpiarTokens } from './session.tokens.js'
-import { mapearUsuario } from './mappers.js'
+import { cerrarSesionRemota } from './http.js'
 
 export const boostLevelApi = {
   async listarCategorias() {
@@ -17,8 +16,6 @@ export const boostLevelApi = {
   },
   async login(correo, password) {
     const { data } = await http.post('/auth/login', { correo, password })
-    guardarTokens(data)
-    guardarUsuario(mapearUsuario(data))
     return data
   },
   async registrar(datos) {
@@ -35,16 +32,10 @@ export const boostLevelApi = {
       confirmarPassword: datos.confirmarPassword ?? datos.confirmacion,
     }
     const { data } = await http.post('/auth/registro', payload)
-    guardarTokens(data)
-    guardarUsuario(mapearUsuario(data))
     return data
   },
   async logout() {
-    try {
-      await http.post('/auth/logout')
-    } finally {
-      limpiarTokens()
-    }
+    return cerrarSesionRemota()
   },
   async cambiarPassword(datos) {
     return http.patch('/auth/password', datos)

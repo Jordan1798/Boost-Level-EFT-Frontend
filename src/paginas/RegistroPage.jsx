@@ -21,7 +21,7 @@ export default function RegistroPage() {
     <div className="container page-section">
       <div className="form-page">
         <PageTitle eyebrow="BIENVENIDO A LA COMUNIDAD" titulo="Tu cuenta. Tu siguiente nivel.">
-          <p>Con @duoc.cl, tu compra tiene un 20% de descuento al iniciar sesión.</p>
+          <p>Obtén un 20 % de descuento en tus compras al iniciar sesión con tu correo institucional @duoc.cl.</p>
         </PageTitle>
         <div className="panel">
           <UsuarioForm onGuardar={guardar} apiMode={apiMode} />

@@ -1,48 +1,53 @@
 # Boost Level — Frontend EFT
 
-Frontend de Boost Level para el Examen Final Transversal DSY1104. Aplicación React + Vite conectada a la API REST independiente.
+Tienda gamer de demostración para el Examen Final Transversal DSY1104. React 19, Vite 8, Bootstrap 5, React Bootstrap y Axios consumen la API REST independiente de Spring Boot. El backend persiste catálogo, cuentas, sesiones y boletas en PostgreSQL; las imágenes nuevas pasan por Supabase Storage a través del servidor.
 
-## Equipo
+## Equipo y procedencia
 
-- Jordan Guzmán
-- Mario Tepe
-- Luis Contreras
+Jordán Guzmán, Mario Tepe y Luis Contreras. Los commits históricos conservan la autoría real de cada integrante; los aportes finales se registrarán solo después de confirmar quién los realizó. Este frontend EFT procede de la versión React actualizada de [Boost-Level--EP3](https://github.com/Jordan1798/Boost-Level--EP3), base `49e4811017a7e6add8acf7e62127b1c7221a5f68`, e integra el historial frontend previo de [Boost-Level-](https://github.com/MarioTepe/Boost-Level-). `ORIGEN_EP3.md` documenta la importación. La API reside en [Boost-Level-EFT-Backend](https://github.com/Jordan1798/Boost-Level-EFT-Backend).
 
-## Procedencia e historial
+## Funcionalidades
 
-Este repositorio independiente se preparó para el EFT a partir del frontend React actualizado de EP3, tomado del commit `49e4811017a7e6add8acf7e62127b1c7221a5f68` del monorepo [Boost-Level--EP3](https://github.com/Jordan1798/Boost-Level--EP3). La versión EP3 reemplaza la antigua versión React EP2 como árbol de trabajo actual.
+- Catálogo, filtros, carrito, compra simulada, descuento institucional para CLIENTE con `@duoc.cl`, boletas e historial.
+- Registro con validación matemática del RUN (módulo 11), inicio de sesión y restauración verificada con el backend.
+- Rutas protegidas y paneles distintos para CLIENTE, VENDEDOR y ADMIN.
+- Video comercial original integrado bajo «Conoce Boost Level», con controles y audio, sin autoplay. Archivo: `public/videos/boost-level-comercial.mp4` (45.755.156 bytes). La etiqueta `<video>` usa formato responsive 16:9.
 
-Se conserva el historial previo del frontend y se conecta mediante un merge técnico con el historial filtrado de frontend del monorepo EP3. Los commits mantienen sus autores y fechas originales. `ORIGEN_EP3.md` describe la importación del árbol y el motivo por el que no se pudo usar `git subtree split`.
+## Ejecutar
 
-La API vive en el repositorio separado [Boost-Level-EFT-Backend](https://github.com/Jordan1798/Boost-Level-EFT-Backend). Los dos repositorios tienen historias y ciclos de publicación independientes.
-
-## Requisitos e instalación
-
-- Node.js `>=22.12.0` y npm.
-- Backend disponible en `http://localhost:8080` para integración local.
-
-Desde la raíz de este repositorio:
+Requiere Node.js 22.12 o superior, npm y el backend EFT en `http://localhost:8080`. El backend necesita acceso a una PostgreSQL compatible y variables privadas entregadas al docente por canal separado; el repositorio frontend por sí solo no proporciona esa base.
 
 ```powershell
 npm ci
 $env:VITE_API_BASE_URL = 'http://localhost:8080/api/v1'
-npm run dev
+npm run dev -- --port 5173
 ```
 
-## Verificación
+Inicio: http://127.0.0.1:5173/. Swagger: http://localhost:8080/swagger-ui/index.html. Vite puede usar `localhost` y `127.0.0.1`; ambos deben estar permitidos por CORS en el backend.
+
+## Cuentas DEMO de Supabase
+
+Estas cuentas históricas se verificaron iniciando sesión desde React contra el backend EFT conectado al proyecto Supabase existente el 13 de diciembre de 2026. La contraseña DEMO de las cinco es **`LosBros@duoc`** (B mayúscula). No es una contraseña de infraestructura. La variante `Losbros@duoc` corresponde al entorno local anterior y falla contra Supabase.
+
+| Cuenta | Correo | Rol | Sección comprobada |
+|---|---|---|---|
+| Cliente Duoc | `cliente.demo.boostlevel@duoc.cl` | CLIENTE | Perfil y catálogo |
+| Cliente normal | `cliente.prueba@gmail.com` | CLIENTE | Perfil e historial |
+| Vendedor histórico | `vendedor.boostlevel@gmail.com` | VENDEDOR | Productos y pedidos |
+| Vendedor de prueba | `vendedor.prueba.boostlevel@gmail.com` | VENDEDOR | Perfil, productos y pedidos |
+| Administrador | `admin.boostlevel@gmail.com` | ADMIN | Panel administrativo |
+
+El beneficio Duoc corresponde al CLIENTE autenticado con correo `@duoc.cl`; el correo del vendedor histórico no es institucional.
+
+## Calidad y estructura
 
 ```powershell
-npm run test:ejecutar
 npm run lint
 npm run build
+npm run test:cobertura
+npm audit --audit-level=low
 ```
 
-Las pruebas usan Vitest y no se conectan a Supabase. El frontend usa Bootstrap 5 y React-Bootstrap.
+Medición del 13-12-2026: 84 pruebas aprobadas; sentencias 80,67 %, ramas 81,00 %, funciones 83,61 %, líneas 82,66 %. `src/paginas` contiene vistas, `src/componentes` UI, `src/contexto` sesión/tienda, `src/api` Axios y `src/domain` validaciones. El HTML de cobertura se genera en `coverage/index.html`.
 
-## Estructura
-
-- `src/paginas/` y `src/componentes/`: vistas y componentes.
-- `src/contexto/`: estado de tienda y sesión.
-- `src/api/` y `src/services/`: conexión con la API.
-- `src/domain/`: reglas de dominio y validaciones.
-- `src/test/` y archivos `*.test.*`: pruebas.
+La compra es una simulación académica: no solicita tarjetas ni efectúa cobros reales. No incluya en Git archivos `.env`, tokens ni credenciales de PostgreSQL, JWT o Storage.
