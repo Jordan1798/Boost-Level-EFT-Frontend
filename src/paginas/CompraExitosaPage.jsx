@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router'
+import { useParams, Link, useLocation } from 'react-router'
 import useApp from '../hooks/useApp.js'
 import NoEncontrado from '../componentes/ui/NoEncontrado.jsx'
 import Icono from '../componentes/ui/Icono.jsx'
@@ -7,7 +7,8 @@ import Comprobante from '../componentes/pedidos/Comprobante.jsx'
 export default function CompraExitosaPage() {
   const { pedidoId } = useParams()
   const { estado } = useApp()
-  const pedido = estado.pedidos.find((p) => p.id === pedidoId)
+  const location = useLocation()
+  const pedido = location.state?.pedido || estado.pedidos.find((p) => p.id === pedidoId)
   if (!pedido)
     return (
       <div className="container page-section">

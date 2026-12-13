@@ -5,3 +5,6 @@ coverage/
 *.local
 coverage-run.log
 format-run.log
+.env
+.env.*
+!.env.example

@@ -1,8 +1,10 @@
 import { NavLink, Outlet } from 'react-router'
 import Icono from '../ui/Icono.jsx'
+import useApp from '../../hooks/useApp.js'
 
 export default function AdminLayout() {
-  const links = [
+  const { usuario, apiMode } = useApp()
+  const enlacesAdmin = [
     ['', 'Resumen'],
     ['productos', 'Productos'],
     ['categorias', 'Categorías'],
@@ -12,6 +14,8 @@ export default function AdminLayout() {
     ['reportes', 'Reportes'],
     ['perfil', 'Mi perfil'],
   ]
+  const enlacesVendedor = [['productos', 'Productos'], ['pedidos', 'Pedidos']]
+  const links = usuario?.rol === 'vendedor' ? enlacesVendedor : enlacesAdmin
   return (
     <div className="container page-section">
       <div className="admin-shell">
@@ -26,7 +30,7 @@ export default function AdminLayout() {
               </NavLink>
             ))}
           </nav>
-          <p className="microcopy mt-4">Datos locales de demostración.</p>
+          <p className="microcopy mt-4">{apiMode ? `Sesión ${usuario?.rol?.toUpperCase()}` : 'Datos locales de demostración.'}</p>
         </aside>
         <div className="admin-content">
           <Outlet />

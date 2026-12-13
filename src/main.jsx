@@ -10,8 +10,8 @@ import TiendaProvider from './contexto/TiendaProvider.jsx'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <TiendaProvider>
-        <SessionProvider>
+      <TiendaProvider apiMode>
+        <SessionProvider apiMode>
           <App />
         </SessionProvider>
       </TiendaProvider>

@@ -8,7 +8,7 @@ import PedidosPage from './PedidosPage.jsx'
 
 export default function UsuarioDetallePage() {
   const { id } = useParams()
-  const { estado } = useApp()
+  const { estado, apiMode } = useApp()
   const u = estado.usuarios.find((x) => x.id === id)
   if (!u) return <NoEncontrado titulo="Usuario no encontrado" />
   return (
@@ -17,9 +17,9 @@ export default function UsuarioDetallePage() {
         eyebrow="USUARIO"
         titulo={`${u.nombre} ${u.apellidos}`}
         action={
-          u.rol !== 'admin' && (
+          (
             <Link className="btn btn-boost" to={`/admin/usuarios/${id}/editar`}>
-              Editar cliente
+              {apiMode ? 'Editar usuario' : 'Editar cliente'}
             </Link>
           )
         }
@@ -33,7 +33,7 @@ export default function UsuarioDetallePage() {
         <p className="microcopy">RUN demo: {u.run || 'Sin registrar'}</p>
       </div>
       <h2 className="mb-4">Historial de compras</h2>
-      <PedidosPage clienteId={id} compacto />
+        <PedidosPage clienteId={id} clienteCorreo={u.correo} compacto />
     </>
   )
 }

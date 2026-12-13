@@ -2,7 +2,7 @@ export const precioVigente = (producto) => producto.precioOferta ?? producto.pre
 export const porcentajeOferta = (producto) =>
   producto.precio > 0 ? Math.round(((producto.precio - precioVigente(producto)) / producto.precio) * 100) : 0
 export const tieneDescuento = (usuario) =>
-  Boolean(usuario?.activo && usuario.rol === 'cliente' && usuario.correo.split('@')[1] === 'duoc.cl')
+  Boolean(usuario?.activo && usuario.rol === 'cliente' && usuario.correo?.trim().toLowerCase().endsWith('@duoc.cl'))
 
 export function resumirCarrito(estado, usuario = null) {
   const lineas = estado.carrito.map((linea) => {

@@ -12,15 +12,19 @@ export default function CategoriasAdminPage() {
   const [edicion, setEdicion] = useState(null),
     [nombre, setNombre] = useState(''),
     [error, setError] = useState(null)
-  function guardar(e) {
-    e.preventDefault()
-    const result = servicios.guardarCategoria(nombre, edicion)
+  function completar(result) {
     if (result.ok) {
       notificar(result, 'Categoría guardada.')
       setNombre('')
       setEdicion(null)
       setError(null)
     } else setError(result.error)
+  }
+  function guardar(e) {
+    e.preventDefault()
+    const result = servicios.guardarCategoria(nombre, edicion)
+    if (result && typeof result.then === 'function') void result.then(completar)
+    else completar(result)
   }
   return (
     <>
@@ -79,7 +83,8 @@ export default function CategoriasAdminPage() {
                 <BajaButton
                   activo={c.activo}
                   nombre={c.nombre}
-                  onBaja={() => notificar(servicios.desactivarCategoria(c.id), 'Categoría desactivada.')}
+                  onActivar={() => notificar(servicios.cambiarEstadoCategoria(c.id, true), 'Categoría activada.')}
+                  onDesactivar={() => notificar(servicios.cambiarEstadoCategoria(c.id, false), 'Categoría desactivada.')}
                 />
               </div>
             </td>

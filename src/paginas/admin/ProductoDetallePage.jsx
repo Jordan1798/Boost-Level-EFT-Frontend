@@ -9,7 +9,7 @@ import { moneda } from '../../utils/moneda.js'
 
 export default function ProductoDetallePage() {
   const { id } = useParams()
-  const { estado } = useApp()
+  const { estado, usuario } = useApp()
   const p = estado.productos.find((v) => v.id === id)
   if (!p) return <NoEncontrado titulo="Producto no encontrado" />
   return (
@@ -18,9 +18,11 @@ export default function ProductoDetallePage() {
         eyebrow={p.codigo}
         titulo={p.nombre}
         action={
+          usuario?.rol === 'admin' && (
           <Link className="btn btn-boost" to={`/admin/productos/${p.id}/editar`}>
             Editar producto
           </Link>
+          )
         }
       />
       <div className="panel">

@@ -45,6 +45,18 @@ export function crearRepositorio(storage, inicial = crearDatosIniciales) {
       return () => listeners.delete(listener)
     },
     leerEstado: () => structuredClone(leer()),
+    reemplazarCatalogo(categorias, productos) {
+      return this.actualizar((estado) => ({ ...estado, categorias, productos }))
+    },
+    prepararModoApi() {
+      return this.actualizar((estado) => ({
+        ...estado,
+        categorias: [],
+        productos: [],
+        usuarios: [],
+        pedidos: [],
+      }))
+    },
     actualizar(transformar) {
       const anterior = leer()
       const candidato = transformar(structuredClone(anterior))

@@ -1,5 +1,5 @@
 import useApp from '../../hooks/useApp.js'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLocation, Link, NavLink, Outlet } from 'react-router'
 import { resumirCarrito } from '../../domain/precios.js'
 
@@ -8,15 +8,28 @@ import Icono from '../ui/Icono.jsx'
 import Confirmacion from '../ui/Confirmacion.jsx'
 
 export default function Layout() {
-  const { estado, usuario, aviso, setAviso, error, errorSesion, notificar, logout, reset } = useApp()
+  const {
+    estado, usuario, aviso, setAviso, error, errorSesion, notificar, logout, reset,
+    apiMode, apiEstado, cargarDatosApi,
+  } = useApp()
   const [menu, setMenu] = useState(false)
   const [confirmar, setConfirmar] = useState(false)
   const location = useLocation()
+  const rutaAnterior = useRef(location.pathname)
   const cantidad = resumirCarrito(estado, usuario).cantidad
   useEffect(() => {
     setMenu(false)
     window.scrollTo?.(0, 0)
+    if (rutaAnterior.current !== location.pathname) setAviso(null)
+    rutaAnterior.current = location.pathname
   }, [location.pathname])
+  useEffect(() => {
+    if (!aviso) return undefined
+    const temporizador = window.setTimeout(() => {
+      setAviso((actual) => actual === aviso ? null : actual)
+    }, aviso.tipo === 'success' ? 3000 : 5000)
+    return () => window.clearTimeout(temporizador)
+  }, [aviso, setAviso])
   return (
     <>
       <a
@@ -59,7 +72,7 @@ export default function Layout() {
             {usuario ? (
               <>
                 <Link
-                  to={usuario.rol === 'admin' ? '/admin' : '/productos'}
+                  to={usuario.rol === 'admin' ? '/admin' : '/mi-cuenta'}
                   className="account-link"
                   aria-label={usuario.nombre}
                 >
@@ -103,13 +116,20 @@ export default function Layout() {
         <div className="container pt-3">
           <div className="alert alert-warning" role="alert">
             {(error || errorSesion).mensaje}{' '}
-            <button className="btn btn-sm btn-outline-dark ms-2" onClick={() => setConfirmar(true)}>
-              Restablecer datos demo
-            </button>
+            {apiMode ? (
+              <button className="btn btn-sm btn-outline-dark ms-2" onClick={() => cargarDatosApi(usuario)}>
+                Reintentar conexión
+              </button>
+            ) : (
+              <button className="btn btn-sm btn-outline-dark ms-2" onClick={() => setConfirmar(true)}>
+                Restablecer datos demo
+              </button>
+            )}
           </div>
         </div>
       )}
       <main id="contenido" tabIndex={-1}>
+        {apiMode && apiEstado.cargando && <div className="container pt-3" role="status">Conectando con Boost Level…</div>}
         <Outlet />
       </main>
       <section className="community-strip">
@@ -147,9 +167,7 @@ export default function Layout() {
               <Link to="/nosotros">Nosotros</Link>
               <Link to="/contacto">Contacto</Link>
               <Link to="/login">Acceso de administrador</Link>
-              <button className="footer-reset" onClick={() => setConfirmar(true)}>
-                Restablecer demostración
-              </button>
+              {!apiMode && <button className="footer-reset" onClick={() => setConfirmar(true)}>Restablecer demostración</button>}
             </div>
           </div>
           <div className="footer-bottom">
@@ -158,7 +176,7 @@ export default function Layout() {
           </div>
         </div>
       </footer>
-      {confirmar && (
+      {!apiMode && confirmar && (
         <Confirmacion
           titulo="¿Restablecer demostración?"
           onCancelar={() => setConfirmar(false)}

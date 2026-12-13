@@ -102,6 +102,18 @@ export function crearServicios(
         }
       })
     },
+    cambiarEstadoProducto(productoId, activo) {
+      return ejecutar((estado) => {
+        admin(estado)
+        const producto = estado.productos.find((p) => p.id === productoId)
+        exigir(producto, 'NO_ENCONTRADO', 'Producto no encontrado.')
+        if (activo) {
+          exigir(estado.categorias.some((c) => c.id === producto.categoriaId && c.activo),
+            'VALIDACION', 'No se puede activar el producto porque su categoría está inactiva.')
+        }
+        return { ...estado, productos: estado.productos.map((p) => p.id === productoId ? { ...p, activo } : p) }
+      })
+    },
     guardarCategoria(nombre, categoriaId = null) {
       const nuevoId = categoriaId || id()
       return ejecutar((estado) => {
@@ -149,6 +161,15 @@ export function crearServicios(
         }
       })
     },
+    cambiarEstadoCategoria(categoriaId, activo) {
+      return ejecutar((estado) => {
+        admin(estado)
+        exigir(estado.categorias.some((c) => c.id === categoriaId), 'NO_ENCONTRADO', 'Categoría no encontrada.')
+        if (!activo) exigir(!estado.productos.some((p) => p.activo && p.categoriaId === categoriaId),
+          'VALIDACION', 'La categoría tiene productos activos. Reasígnalos o desactívalos antes de desactivarla.')
+        return { ...estado, categorias: estado.categorias.map((c) => c.id === categoriaId ? { ...c, activo } : c) }
+      })
+    },
     guardarUsuario(datos, clienteId = null) {
       const nuevoId = clienteId || id()
       return ejecutar((estado) => {
@@ -188,6 +209,16 @@ export function crearServicios(
           ...estado,
           usuarios: estado.usuarios.map((u) => (u.id === clienteId ? { ...u, activo: false } : u)),
         }
+      })
+    },
+    cambiarEstadoUsuario(clienteId, activo) {
+      return ejecutar((estado) => {
+        admin(estado)
+        const cliente = estado.usuarios.find((u) => u.id === clienteId)
+        exigir(cliente, 'NO_ENCONTRADO', 'Usuario no encontrado.')
+        exigir(cliente.id !== usuario(estado)?.id, 'ACCESO_DENEGADO', 'No puedes desactivar tu propia cuenta.')
+        exigir(cliente.rol !== 'admin', 'ACCESO_DENEGADO', 'La cuenta administradora inicial está protegida.')
+        return { ...estado, usuarios: estado.usuarios.map((u) => u.id === clienteId ? { ...u, activo } : u) }
       })
     },
     guardarPerfil(datos) {
@@ -239,6 +270,30 @@ export function crearServicios(
       } catch (error) {
         return fallo(error)
       }
+    },
+    guardarDatosPropios(datos) {
+      return ejecutar((estado) => {
+        const actual = usuario(estado)
+        exigir(actual, 'ACCESO_DENEGADO', 'Inicia sesión para editar tu perfil.')
+        const campos = {
+          nombre: String(datos.nombre || '').trim(),
+          apellidos: String(datos.apellidos || '').trim(),
+          regionId: String(datos.regionId || '').trim(),
+          comunaId: String(datos.comunaId || '').trim(),
+          direccion: String(datos.direccion || '').trim(),
+        }
+        revisarCampos(Object.fromEntries(Object.entries(campos).filter(([, value]) => !value).map(([key]) => [key, 'Este campo es obligatorio.'])))
+        const actualizado = { ...actual, ...campos }
+        return { ...estado, usuarios: estado.usuarios.map((item) => item.id === actual.id ? actualizado : item) }
+      })
+    },
+    obtenerBoletaPropia(id) {
+      const boleta = repo.leerEstado().pedidos.find((item) => item.id === id && item.clienteId === usuarioId())
+      return boleta ? { ok: true, data: boleta } : { ok: false, error: { codigo: 'NO_ENCONTRADO', mensaje: 'Boleta no encontrada.' } }
+    },
+    obtenerPerfilPropio() {
+      const actual = repo.leerEstado().usuarios.find((item) => item.id === usuarioId() && item.activo)
+      return actual ? { ok: true, data: actual } : { ok: false, error: { codigo: 'NO_ENCONTRADO', mensaje: 'Perfil no encontrado.' } }
     },
   }
 }

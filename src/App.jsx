@@ -18,6 +18,7 @@ import CheckoutPage from './paginas/CheckoutPage.jsx'
 import CompraExitosaPage from './paginas/CompraExitosaPage.jsx'
 import CompraRechazadaPage from './paginas/CompraRechazadaPage.jsx'
 import DashboardPage from './paginas/admin/DashboardPage.jsx'
+import ReportesPage from './paginas/admin/ReportesPage.jsx'
 import ProductosPage from './paginas/admin/ProductosPage.jsx'
 import ProductoFormPage from './paginas/admin/ProductoFormPage.jsx'
 import ProductoDetallePage from './paginas/admin/ProductoDetallePage.jsx'
@@ -28,7 +29,8 @@ import UsuarioDetallePage from './paginas/admin/UsuarioDetallePage.jsx'
 import PedidosPage from './paginas/admin/PedidosPage.jsx'
 import PedidoDetallePage from './paginas/admin/PedidoDetallePage.jsx'
 import CriticosPage from './paginas/admin/CriticosPage.jsx'
-import PerfilPage from './paginas/admin/PerfilPage.jsx'
+import RutaCuenta from './componentes/navegacion/RutaCuenta.jsx'
+import MiCuentaPage from './paginas/MiCuentaPage.jsx'
 
 export default function App() {
   const location = useLocation()
@@ -47,6 +49,9 @@ export default function App() {
         <Route path="compra/rechazada" element={<CompraRechazadaPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="registro" element={<RegistroPage />} />
+        <Route element={<RutaCuenta />}>
+          <Route path="mi-cuenta" element={<MiCuentaPage />} />
+        </Route>
         <Route path="nosotros" element={<NosotrosPage />} />
         <Route path="blogs" element={<BlogsPage />} />
         <Route path="blogs/:slug" element={<ArticuloPage />} />
@@ -66,8 +71,8 @@ export default function App() {
             <Route path="pedidos" element={<PedidosPage />} />
             <Route path="pedidos/:id" element={<PedidoDetallePage />} />
             <Route path="criticos" element={<CriticosPage />} />
-            <Route path="reportes" element={<DashboardPage reporte />} />
-            <Route path="perfil" element={<PerfilPage />} />
+            <Route path="reportes" element={<ReportesPage />} />
+            <Route path="perfil" element={<MiCuentaPage adminPanel />} />
           </Route>
         </Route>
         <Route

@@ -42,6 +42,11 @@ export default function CheckoutPage() {
     setError(null)
     const solicitud = {
       intentoId: intentoId.current,
+      items: resumen.lineas.map((linea) => ({
+        productoId: linea.productoId,
+        cantidad: linea.cantidad,
+        precioUnitarioConfirmado: linea.precio,
+      })),
       contacto: { nombre: datos.nombre, apellidos: datos.apellidos, correo: datos.correo },
       entrega: {
         modalidad: datos.modalidad,
@@ -57,7 +62,7 @@ export default function CheckoutPage() {
     setCargando(false)
     if (result.ok) {
       notificar(result, 'Compra simulada confirmada.')
-      navigate(`/compra/exitosa/${result.data.id}`, { replace: true })
+      navigate(`/compra/exitosa/${result.data.id}`, { replace: true, state: { pedido: result.data } })
     } else if (result.error.codigo === 'PAGO_RECHAZADO')
       navigate('/compra/rechazada', { state: { mensaje: result.error.mensaje, datos } })
     else setError(result.error)

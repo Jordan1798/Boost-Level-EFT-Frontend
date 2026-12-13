@@ -7,8 +7,11 @@ export const normalizarCorreo = (value) =>
     .toLowerCase()
 export const normalizarRun = (value) =>
   String(value || '')
-    .replace(/[.\-\s]/g, '')
+    .trim()
+    .replace(/[.-]/g, '')
     .toUpperCase()
+export const formatoRunValido = (value) =>
+  /^(?:\d{7,8}|\d{1,2}(?:\.\d{3}){2})-?[\dKk]$/.test(String(value || '').trim())
 export const correoValido = (value) =>
   /^[^\s@]+@(duoc\.cl|profesor\.duoc\.cl|gmail\.com)$/.test(normalizarCorreo(value)) && value.length <= 100
 const texto = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
@@ -36,8 +39,11 @@ export function validarUsuario(datos, existentes, id = null, hoy = new Date()) {
   const campos = {}
   const run = normalizarRun(datos.run)
   const correo = normalizarCorreo(datos.correo)
-  if (!/^\d{7,8}[\dK]$/.test(run)) campos.run = 'Ingresa RUN con 7 u 8 dígitos y dígito final (0–9 o K).'
-  if (existentes.some((u) => u.id !== id && u.run === run)) campos.run = 'Ese RUN ya está registrado.'
+  const runFormatoValido = formatoRunValido(datos.run) && /^\d{7,8}[\dK]$/.test(run)
+  if (!runFormatoValido)
+    campos.run = 'Ingresa 7 u 8 dígitos y el dígito verificador; puedes usar puntos y guion.'
+  if (runFormatoValido && existentes.some((u) => u.id !== id && normalizarRun(u.run) === run))
+    campos.run = 'Ese RUN ya está registrado.'
   if (existentes.some((u) => u.id !== id && u.correo === correo))
     campos.correo = 'Ese correo ya está registrado.'
   if (!correoValido(correo)) campos.correo = 'Correo válido: duoc.cl, profesor.duoc.cl o gmail.com.'

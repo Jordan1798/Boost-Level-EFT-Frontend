@@ -7,7 +7,7 @@ import Campo from '../componentes/ui/Campo.jsx'
 import Icono from '../componentes/ui/Icono.jsx'
 
 export default function LoginPage() {
-  const { login, notificar } = useApp()
+  const { login, notificar, apiMode } = useApp()
   const location = useLocation()
   const [correo, setCorreo] = useState(location.state?.correo || '')
   const [clave, setClave] = useState('')
@@ -15,11 +15,15 @@ export default function LoginPage() {
   const navigate = useNavigate()
   function entrar(e) {
     e.preventDefault()
+    const completar = (result) => {
+      if (result.ok) {
+        notificar(result, `Bienvenido, ${result.data.nombre}.`)
+        navigate(['admin', 'vendedor'].includes(result.data.rol) ? '/admin' : '/productos')
+      } else setError(result.error)
+    }
     const result = login(correo, clave)
-    if (result.ok) {
-      notificar(result, `Bienvenido, ${result.data.nombre}.`)
-      navigate(result.data.rol === 'admin' ? '/admin' : '/productos')
-    } else setError(result.error)
+    if (result && typeof result.then === 'function') void result.then(completar)
+    else completar(result)
   }
   return (
     <div className="container page-section">
@@ -32,7 +36,7 @@ export default function LoginPage() {
             el siguiente <span className="lime">nivel.</span>
           </h1>
           <p className="text-secondary mt-4">
-            Inicia sesión para usar tus datos y beneficios en esta tienda de demostración.
+            Inicia sesión para usar tus datos y beneficios en Boost Level.
           </p>
         </div>
         <div className="col-lg-5 offset-lg-1">
@@ -48,8 +52,8 @@ export default function LoginPage() {
               autoComplete="username"
             />
             <Campo
-              nombre="claveDemo"
-              label="Clave de demostración"
+              nombre={apiMode ? 'password' : 'claveDemo'}
+              label={apiMode ? 'Contraseña' : 'Clave de demostración'}
               type="password"
               value={clave}
               onChange={(e) => setClave(e.target.value)}

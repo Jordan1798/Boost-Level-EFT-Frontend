@@ -5,10 +5,10 @@ import { fechaCorta, moneda } from '../../utils/moneda.js'
 
 import { Link } from 'react-router'
 
-export default function PedidosPage({ compacto = false, clienteId = null }) {
+export default function PedidosPage({ compacto = false, clienteId = null, clienteCorreo = null }) {
   const { estado } = useApp()
   const pedidos = estado.pedidos
-    .filter((p) => !clienteId || p.clienteId === clienteId)
+    .filter((p) => (!clienteId && !clienteCorreo) || p.clienteId === clienteId || p.clienteCorreo === clienteCorreo)
     .slice()
     .reverse()
   return (
@@ -21,7 +21,7 @@ export default function PedidosPage({ compacto = false, clienteId = null }) {
             <td>{fechaCorta(p.creadoEn)}</td>
             <td>
               {p.contacto.nombre} {p.contacto.apellidos}
-              <small className="d-block text-secondary">{p.clienteId ? 'Cliente' : 'Invitado'}</small>
+              <small className="d-block text-secondary">{p.clienteCorreo || p.clienteId ? 'Cliente' : 'Invitado'}</small>
             </td>
             <td>{moneda(p.total)}</td>
             <td>
