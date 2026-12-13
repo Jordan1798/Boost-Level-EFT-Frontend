@@ -17,7 +17,7 @@ export default function Campo({ nombre, label, error, children, ...props }) {
         <input className={`form-control ${error ? 'is-invalid' : ''}`} {...inputProps} />
       )}{' '}
       {error && (
-        <div className="field-error" id={`${nombre}-error`}>
+        <div className="field-error" id={`${nombre}-error`} aria-live="polite">
           {error}
         </div>
       )}

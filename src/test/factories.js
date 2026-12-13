@@ -57,7 +57,7 @@ export function preparar({ editar = () => {}, sesion = null } = {}) {
   return { repo, storage, usuario }
 }
 export const usuarioValido = {
-  run: '12345678K',
+  run: '123456785',
   nombre: 'Prueba',
   apellidos: 'Demostración',
   correo: 'prueba@duoc.cl',

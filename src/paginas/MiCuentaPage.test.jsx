@@ -5,7 +5,7 @@ import MiCuentaPage from './MiCuentaPage.jsx'
 const mocks = vi.hoisted(() => ({ useApp: vi.fn() }))
 vi.mock('../hooks/useApp.js', () => ({ default: mocks.useApp }))
 
-const perfil = { id: 'cliente-1', run: '12345678K', nombre: 'Cliente', apellidos: 'Prueba', correo: 'cliente@duoc.cl',
+const perfil = { id: 'cliente-1', run: '123456785', nombre: 'Cliente', apellidos: 'Prueba', correo: 'cliente@duoc.cl',
   fechaNacimiento: '1998-01-01', regionId: 'Metropolitana de Santiago', comunaId: 'Santiago', direccion: 'Calle 1', rol: 'cliente', activo: true }
 const compra = { id: '12345678-1234-1234-1234-123456789abc', creadoEn: '2026-11-24T12:00:00Z', estado: 'CONFIRMADO', total: 29_990,
   descuento: 0, subtotal: 29_990, costoEntrega: 0, clienteId: 'cliente-1', contacto: { nombre: 'Cliente', apellidos: 'Prueba', correo: 'cliente@duoc.cl' },

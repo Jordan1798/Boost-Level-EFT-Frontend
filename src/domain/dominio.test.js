@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { crearDatosIniciales } from '../data/inicial.js'
 import { carritoReducer } from './carrito.reducer.js'
 import { indicadores, resumirCarrito, tieneDescuento } from './precios.js'
-import { validarUsuario } from './validaciones.js'
+import { errorRun, validarUsuario } from './validaciones.js'
 import { ErrorTienda } from './errores.js'
 import { usuarioValido } from '../test/factories.js'
 
@@ -52,25 +52,35 @@ describe('Reglas principales del carrito', () => {
 })
 
 describe('Validación y reportes', () => {
+  it('comprueba módulo 11, K/k, cero y formato del RUN', () => {
+    expect(errorRun('12.345.678-5')).toBeNull()
+    expect(errorRun('12345674')).toBeNull()
+    expect(errorRun('10.000.013-k')).toBeNull()
+    expect(errorRun('100000040')).toBeNull()
+    expect(errorRun('12.345.678-K')).toMatch(/dígito verificador/)
+    expect(errorRun('')).toMatch(/7 u 8 dígitos/)
+    expect(errorRun('12.34-5678-5')).toMatch(/puntos y guion/)
+  })
+
   it('normaliza el RUN y correo de un usuario válido', () => {
-    const datos = { ...usuarioValido, run: '12.345.678-k', correo: ' PRUEBA@DUOC.CL ' }
+    const datos = { ...usuarioValido, run: '12.345.678-5', correo: ' PRUEBA@DUOC.CL ' }
 
     const usuario = validarUsuario(datos, [], null, new Date(2026, 9, 26))
 
-    expect(usuario).toEqual({ run: '12345678K', correo: 'prueba@duoc.cl' })
+    expect(usuario).toEqual({ run: '123456785', correo: 'prueba@duoc.cl' })
   })
 
   it('acepta RUN con y sin separadores y compara duplicados normalizados', () => {
-    const datos = { ...usuarioValido, run: '12.345.678-k' }
-    expect(validarUsuario(datos, [], null, new Date(2026, 9, 26)).run).toBe('12345678K')
+    const datos = { ...usuarioValido, run: '12.345.678-5' }
+    expect(validarUsuario(datos, [], null, new Date(2026, 9, 26)).run).toBe('123456785')
     try {
-      validarUsuario({ ...datos, run: '12345678K' }, [{ id: 'existente', run: '12.345.678-k' }], null, new Date(2026, 9, 26))
+      validarUsuario({ ...datos, run: '123456785' }, [{ id: 'existente', run: '12.345.678-5' }], null, new Date(2026, 9, 26))
       throw new Error('Se esperaba un RUN duplicado')
     } catch (error) {
       expect(error.campos.run).toBe('Ese RUN ya está registrado.')
     }
     try {
-      validarUsuario({ ...datos, run: '12.34-5678-K' }, [], null, new Date(2026, 9, 26))
+      validarUsuario({ ...datos, run: '12.34-5678-5' }, [], null, new Date(2026, 9, 26))
       throw new Error('Se esperaba un RUN inválido')
     } catch (error) {
       expect(error.campos.run).toMatch(/puntos y guion/)

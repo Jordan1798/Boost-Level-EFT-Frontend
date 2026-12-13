@@ -12,6 +12,20 @@ export const normalizarRun = (value) =>
     .toUpperCase()
 export const formatoRunValido = (value) =>
   /^(?:\d{7,8}|\d{1,2}(?:\.\d{3}){2})-?[\dKk]$/.test(String(value || '').trim())
+export function errorRun(value) {
+  const run = normalizarRun(value)
+  if (!formatoRunValido(value) || !/^\d{7,8}[\dK]$/.test(run))
+    return 'Ingresa 7 u 8 dígitos y el dígito verificador; puedes usar puntos y guion.'
+  let suma = 0
+  let factor = 2
+  for (let i = run.length - 2; i >= 0; i--) {
+    suma += Number(run[i]) * factor
+    factor = factor === 7 ? 2 : factor + 1
+  }
+  const resto = 11 - (suma % 11)
+  const esperado = resto === 11 ? '0' : resto === 10 ? 'K' : String(resto)
+  return run.at(-1) === esperado ? null : 'El dígito verificador del RUN no es válido.'
+}
 export const correoValido = (value) =>
   /^[^\s@]+@(duoc\.cl|profesor\.duoc\.cl|gmail\.com)$/.test(normalizarCorreo(value)) && value.length <= 100
 const texto = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
@@ -39,10 +53,9 @@ export function validarUsuario(datos, existentes, id = null, hoy = new Date()) {
   const campos = {}
   const run = normalizarRun(datos.run)
   const correo = normalizarCorreo(datos.correo)
-  const runFormatoValido = formatoRunValido(datos.run) && /^\d{7,8}[\dK]$/.test(run)
-  if (!runFormatoValido)
-    campos.run = 'Ingresa 7 u 8 dígitos y el dígito verificador; puedes usar puntos y guion.'
-  if (runFormatoValido && existentes.some((u) => u.id !== id && normalizarRun(u.run) === run))
+  const runError = errorRun(datos.run)
+  if (runError) campos.run = runError
+  if (!runError && existentes.some((u) => u.id !== id && normalizarRun(u.run) === run))
     campos.run = 'Ese RUN ya está registrado.'
   if (existentes.some((u) => u.id !== id && u.correo === correo))
     campos.correo = 'Ese correo ya está registrado.'

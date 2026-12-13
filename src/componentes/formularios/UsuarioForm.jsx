@@ -3,6 +3,7 @@ import ErrorMensaje from '../ui/ErrorMensaje.jsx'
 import Campo from '../ui/Campo.jsx'
 import Direccion from './Direccion.jsx'
 import Icono from '../ui/Icono.jsx'
+import { errorRun } from '../../domain/validaciones.js'
 
 const vacio = {
   run: '',
@@ -24,8 +25,17 @@ export default function UsuarioForm({ inicial = {}, onGuardar, textoBoton, apiMo
     confirmacion: inicial.claveDemo || '',
   }))
   const [error, setError] = useState(null)
+  const [runTocado, setRunTocado] = useState(false)
   function enviar(e) {
     e.preventDefault()
+    if (!inicial.id) {
+      const runError = errorRun(datos.run)
+      if (runError) {
+        setRunTocado(true)
+        setError({ mensaje: 'Revisa los campos indicados.', campos: { run: runError } })
+        return
+      }
+    }
     const actualizarError = (result) => setError(result.ok ? null : result.error)
     const result = onGuardar(datos)
     if (result && typeof result.then === 'function') void result.then(actualizarError)
@@ -45,8 +55,8 @@ export default function UsuarioForm({ inicial = {}, onGuardar, textoBoton, apiMo
       <ErrorMensaje error={error} />
       <p className="microcopy mb-4">
         {apiMode
-          ? 'La contraseña debe tener al menos 12 caracteres. Ingresa el RUN con o sin puntos y guion; el formato no comprueba identidad.'
-          : 'Usa exclusivamente datos y claves ficticias. Ingresa el RUN con o sin puntos y guion; el formato no comprueba identidad.'}
+          ? 'La contraseña debe tener al menos 12 caracteres. El RUN admite puntos y guion; se verifica el dígito, no la identidad.'
+          : 'Usa exclusivamente datos y claves ficticias. El RUN admite puntos y guion; se verifica el dígito, no la identidad.'}
       </p>
       <div className="row">
         {campos.map(([key, label, type, maxLength]) => (
@@ -58,8 +68,12 @@ export default function UsuarioForm({ inicial = {}, onGuardar, textoBoton, apiMo
               maxLength={maxLength}
               readOnly={Boolean(inicial.id) && key === 'run'}
               value={datos[key]}
-              onChange={(e) => setDatos({ ...datos, [key]: e.target.value })}
-              error={error?.campos[key]}
+              onChange={(e) => {
+                setDatos({ ...datos, [key]: e.target.value })
+                setError(null)
+                if (key === 'run') setRunTocado(true)
+              }}
+              error={error?.campos?.[key] || (key === 'run' && runTocado && !inicial.id ? errorRun(datos.run) : null)}
               autoComplete={type === 'password' ? 'new-password' : 'off'}
             />
           </div>

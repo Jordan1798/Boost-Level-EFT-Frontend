@@ -15,7 +15,7 @@ const escribir = (label, value) =>
 const pulsar = (nombre) => fireEvent.click(screen.getByRole('button', { name: nombre, exact: true }))
 const camposUsuario = () => {
   for (const [label, value] of [
-    ['RUN', '12.345.678-k'],
+    ['RUN', '12.345.678-5'],
     ['Nombre', 'Prueba'],
     ['Apellidos', 'Demo'],
     ['Correo electrónico', 'prueba@duoc.cl'],
