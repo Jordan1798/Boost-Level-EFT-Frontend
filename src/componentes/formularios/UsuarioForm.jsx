@@ -42,30 +42,26 @@ export default function UsuarioForm({ inicial = {}, onGuardar, textoBoton, apiMo
     else actualizarError(result)
   }
   const campos = [
-    ['run', 'RUN', 'text', 12],
+    ['run', 'RUN', 'text', 12, 'Ingresa tu RUN con o sin puntos y guion.'],
     ['nombre', 'Nombre', 'text', 50],
     ['apellidos', 'Apellidos', 'text', 100],
     ['correo', 'Correo electrónico', 'email', 100],
     ['fechaNacimiento', 'Fecha de nacimiento', 'date'],
-    ['claveDemo', apiMode ? 'Contraseña (mínimo 12 caracteres)' : 'Clave de demostración', 'password', apiMode ? 72 : 10],
-    ['confirmacion', apiMode ? 'Confirmar contraseña' : 'Confirmar clave', 'password', apiMode ? 72 : 10],
+    ['claveDemo', apiMode ? 'Contraseña' : 'Clave de demostración', 'password', apiMode ? 72 : 10, apiMode ? 'Debe contener al menos 12 caracteres y no superar 72 bytes.' : null],
+    ['confirmacion', apiMode ? 'Confirmar contraseña' : 'Confirmar clave', 'password', apiMode ? 72 : 10, apiMode ? 'Vuelve a escribir la misma contraseña.' : null],
   ].filter(([key]) => !adminMode || !inicial.id || !['claveDemo', 'confirmacion'].includes(key))
   return (
     <form onSubmit={enviar} noValidate>
       <ErrorMensaje error={error} />
-      <p className="microcopy mb-4">
-        {apiMode
-          ? 'La contraseña debe tener al menos 12 caracteres. El RUN admite puntos y guion; se verifica el dígito, no la identidad.'
-          : 'Usa exclusivamente datos y claves ficticias. El RUN admite puntos y guion; se verifica el dígito, no la identidad.'}
-      </p>
       <div className="row">
-        {campos.map(([key, label, type, maxLength]) => (
+        {campos.map(([key, label, type, maxLength, ayuda]) => (
           <div key={key} className={key === 'run' ? 'col-12' : 'col-md-6'}>
             <Campo
               nombre={key}
               label={label}
               type={type}
               maxLength={maxLength}
+              ayuda={ayuda}
               readOnly={Boolean(inicial.id) && key === 'run'}
               value={datos[key]}
               onChange={(e) => {

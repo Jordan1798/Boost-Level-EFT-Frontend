@@ -16,8 +16,49 @@ export const http = axios.create({
 })
 
 let refreshEnCurso = null
+let revisionSesion = 0
+let cierreSesionSolicitado = false
+
+export function invalidarRespuestasSesion() {
+  revisionSesion += 1
+}
+
+async function cerrarSesionRemota() {
+  cierreSesionSolicitado = true
+  try {
+    if (refreshEnCurso) {
+      try { await refreshEnCurso } catch { /* Se intentará revocar con el access token vigente. */ }
+    }
+    let accessToken = leerAccessToken()
+    let refreshToken = leerRefreshToken()
+    if (accessToken) {
+      try {
+        await axios.post(`${baseURL}/auth/logout`, {}, {
+          timeout: 15000,
+          headers: { Authorization: `Bearer ${accessToken}` },
+        })
+        return
+      } catch (error) {
+        if (error?.response?.status !== 401 || !refreshToken) throw error
+      }
+    }
+    if (!refreshToken) return
+    const { data } = await axios.post(`${baseURL}/auth/refresh`, { refreshToken }, { timeout: 15000 })
+    guardarTokens(data)
+    accessToken = data.accessToken
+    await axios.post(`${baseURL}/auth/logout`, {}, {
+      timeout: 15000,
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+  } finally {
+    limpiarTokens()
+    revisionSesion += 1
+    cierreSesionSolicitado = false
+  }
+}
 
 http.interceptors.request.use((config) => {
+  config._revisionSesion = revisionSesion
   const token = leerAccessToken()
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
@@ -28,7 +69,8 @@ http.interceptors.response.use(
   async (error) => {
     const config = error.config
     const esRefresh = config?.url?.endsWith('/auth/refresh')
-    if (error.response?.status !== 401 || !config || config._reintentoAuth || esRefresh) {
+    if (error.response?.status !== 401 || !config || config._reintentoAuth || esRefresh
+      || cierreSesionSolicitado || config._revisionSesion !== revisionSesion) {
       throw error
     }
 
@@ -39,10 +81,17 @@ http.interceptors.response.use(
     }
 
     config._reintentoAuth = true
+    const revisionAlIniciar = revisionSesion
     try {
       refreshEnCurso ||= axios
         .post(`${baseURL}/auth/refresh`, { refreshToken }, { timeout: 15000 })
         .then(({ data }) => {
+          const renovacionDuranteCierre = cierreSesionSolicitado
+            && leerRefreshToken() === refreshToken
+          if ((revisionSesion !== revisionAlIniciar && !renovacionDuranteCierre)
+            || leerRefreshToken() !== refreshToken) {
+            throw new Error('La sesión cambió durante la renovación.')
+          }
           guardarTokens(data)
           if (data.id && data.rol) {
             guardarUsuario({
@@ -53,16 +102,21 @@ http.interceptors.response.use(
               activo: true,
             })
           }
-          return data.accessToken
+          revisionSesion += 1
+          return { accessToken: data.accessToken, revision: revisionSesion }
         })
         .finally(() => {
           refreshEnCurso = null
         })
-      const accessToken = await refreshEnCurso
-      config.headers.Authorization = `Bearer ${accessToken}`
+      const renovacion = await refreshEnCurso
+      config._revisionSesion = renovacion.revision
+      config.headers.Authorization = `Bearer ${renovacion.accessToken}`
       return http(config)
     } catch (refreshError) {
-      limpiarTokens()
+      if (revisionSesion === revisionAlIniciar && leerRefreshToken() === refreshToken) {
+        limpiarTokens()
+        revisionSesion += 1
+      }
       throw refreshError
     }
   },
@@ -77,3 +131,5 @@ export function mensajeApi(error) {
     codigo: body?.status || error?.code || 'ERROR_RED',
   }
 }
+
+export { cerrarSesionRemota }

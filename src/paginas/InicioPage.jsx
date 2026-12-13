@@ -45,6 +45,18 @@ export default function InicioPage() {
         </div>
         <div className="hero-side-label">PLAY BEYOND THE ORDINARY</div>
       </section>
+      <section className="container page-section" aria-labelledby="video-boost-titulo">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">CONOCE BOOST LEVEL</p>
+            <h2 id="video-boost-titulo">Conoce Boost Level</h2>
+          </div>
+        </div>
+        <video className="boost-commercial-video" controls playsInline preload="metadata" poster={imagen('img/fondo-setup.png')} aria-label="Video comercial de Boost Level">
+          <source src={`${import.meta.env.BASE_URL}videos/boost-level-comercial.mp4`} type="video/mp4" />
+          Tu navegador no admite video HTML5.
+        </video>
+      </section>
       <div className="benefits-bar">
         <div className="container row mx-auto g-4">
           <div className="col-md-4">

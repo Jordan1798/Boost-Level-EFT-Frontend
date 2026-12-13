@@ -769,6 +769,18 @@ p {
   color: #ffb5a7;
   margin-top: 0.4rem;
 }
+.field-help {
+  color: #c2cbbc;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  margin-top: 0.4rem;
+}
+.field-note {
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  margin-top: 0.2rem;
+}
 .category-tile {
   display: block;
   background: linear-gradient(140deg, #26301d, #171d14);
@@ -1599,6 +1611,17 @@ p {
   padding: 0.8rem 0;
   border-bottom: 1px solid var(--bs-border-color);
 }
+.boost-commercial-video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #080c09;
+  border: 1px solid var(--border, #34402d);
+  border-radius: 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,

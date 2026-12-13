@@ -11,7 +11,7 @@ import { imagen } from '../../utils/moneda.js'
 
 export default function ProductoFormPage() {
   const { id } = useParams()
-  const { estado, servicios, notificar } = useApp()
+  const { estado, servicios, notificar, apiMode, apiEstado } = useApp()
   const navigate = useNavigate()
   const producto = estado.productos.find((p) => p.id === id)
   const [datos, setDatos] = useState(() => ({
@@ -30,11 +30,28 @@ export default function ProductoFormPage() {
   const [vistaPrevia, setVistaPrevia] = useState(null)
   const [guardando, setGuardando] = useState(false)
   useEffect(() => {
+    if (!producto) return
+    setDatos({
+      codigo: producto.codigo || '',
+      nombre: producto.nombre || '',
+      descripcion: producto.descripcion || '',
+      categoriaId: producto.categoriaId || '',
+      precio: String(producto.precio ?? ''),
+      stock: String(producto.stock ?? ''),
+      precioOferta: String(producto.precioOferta ?? ''),
+      umbralCritico: String(producto.umbralCritico ?? ''),
+      imagen: producto.imagen || 'img/logo.svg',
+    })
+  }, [producto])
+  useEffect(() => {
     if (!archivoImagen) { setVistaPrevia(null); return undefined }
     const url = URL.createObjectURL(archivoImagen)
     setVistaPrevia(url)
     return () => URL.revokeObjectURL(url)
   }, [archivoImagen])
+  if (id && !producto && apiMode && apiEstado?.cargando) {
+    return <main className="container py-5" role="status">Cargando producto…</main>
+  }
   if (id && !producto) return <NoEncontrado titulo="Producto no encontrado" />
   function guardar(e) {
     e.preventDefault()

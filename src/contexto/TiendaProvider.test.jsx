@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   listarCategoriasAdmin: vi.fn(),
   listarUsuariosAdmin: vi.fn(),
   listarMisCompras: vi.fn(),
+  obtenerMiPerfil: vi.fn(),
 }))
 
 vi.mock('../api/boostlevel.api.js', () => ({ boostLevelApi: api }))
@@ -95,6 +96,9 @@ describe('TiendaProvider: restauración de compras del cliente', () => {
       { id: 'boleta-1', estado: 'CONFIRMADO', clienteCorreo: 'cliente@duoc.cl', detalles: [] },
       { id: 'boleta-2', estado: 'CONFIRMADO', clienteCorreo: 'cliente@duoc.cl', detalles: [] },
     ])
+    api.obtenerMiPerfil.mockResolvedValue({
+      id: 'cliente-1', correo: 'cliente@duoc.cl', nombre: 'Cliente', rol: 'CLIENTE', activo: true,
+    })
 
     render(<StrictMode>
       <TiendaProvider apiMode>
@@ -106,5 +110,31 @@ describe('TiendaProvider: restauración de compras del cliente', () => {
     expect(screen.getByTestId('usuario-sesion')).toHaveTextContent('cliente-1')
     expect(screen.getByTestId('estado-historial')).toHaveTextContent('listo')
     expect(api.listarMisCompras).toHaveBeenCalledTimes(1)
+  })
+
+  it('no confía en el perfil en caché y verifica el rol antes de restaurar el historial', async () => {
+    const perfilPendiente = diferida()
+    window.sessionStorage.setItem('boostLevel:auth:accessToken:v1', 'token-de-prueba')
+    window.sessionStorage.setItem('boostLevel:auth:refreshToken:v1', 'refresh-de-prueba')
+    window.sessionStorage.setItem('boostLevel:auth:user:v1', JSON.stringify({
+      id: 'atacante', correo: 'admin@ejemplo.cl', nombre: 'Caché', rol: 'admin', activo: true,
+    }))
+    api.listarCategorias.mockResolvedValue([])
+    api.listarProductos.mockResolvedValue([])
+    api.obtenerMiPerfil.mockReturnValue(perfilPendiente.promesa)
+    api.listarMisCompras.mockResolvedValue([])
+
+    render(<TiendaProvider apiMode><SessionProvider apiMode><EstadoSesionTienda /></SessionProvider></TiendaProvider>)
+
+    expect(screen.getByTestId('usuario-sesion')).toHaveTextContent('sin sesión')
+    expect(api.listarUsuariosAdmin).not.toHaveBeenCalled()
+    await act(async () => {
+      perfilPendiente.resolver({
+        id: 'cliente-real', correo: 'cliente@duoc.cl', nombre: 'Cliente', rol: 'CLIENTE', activo: true,
+      })
+      await perfilPendiente.promesa
+    })
+    await waitFor(() => expect(screen.getByTestId('usuario-sesion')).toHaveTextContent('cliente-real'))
+    expect(api.listarUsuariosAdmin).not.toHaveBeenCalled()
   })
 })
