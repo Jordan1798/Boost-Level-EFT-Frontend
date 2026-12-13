@@ -4,7 +4,7 @@ Tienda gamer de demostración para el Examen Final Transversal DSY1104. React 19
 
 ## Equipo y procedencia
 
-Jordán Guzmán, Mario Tepe y Luis Contreras. Los commits históricos conservan la autoría real de cada integrante; los aportes finales se registrarán solo después de confirmar quién los realizó. Este frontend EFT procede de la versión React actualizada de [Boost-Level--EP3](https://github.com/Jordan1798/Boost-Level--EP3), base `49e4811017a7e6add8acf7e62127b1c7221a5f68`, e integra el historial frontend previo de [Boost-Level-](https://github.com/MarioTepe/Boost-Level-). `ORIGEN_EP3.md` documenta la importación. La API reside en [Boost-Level-EFT-Backend](https://github.com/Jordan1798/Boost-Level-EFT-Backend).
+Jordán Guzmán, Mario Tepe y Luis Contreras. El historial conserva las contribuciones históricas verificables. Los cambios EFT locales finales se registraron con la identidad de Jordan cuando no se pudo confirmar la autoría individual. Este frontend EFT procede de la versión React actualizada de [Boost-Level--EP3](https://github.com/Jordan1798/Boost-Level--EP3), base `49e4811017a7e6add8acf7e62127b1c7221a5f68`, e integra el historial frontend previo de [Boost-Level-](https://github.com/MarioTepe/Boost-Level-). `ORIGEN_EP3.md` documenta la importación. La API reside en [Boost-Level-EFT-Backend](https://github.com/Jordan1798/Boost-Level-EFT-Backend).
 
 ## Funcionalidades
 
