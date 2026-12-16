@@ -27,15 +27,17 @@ Inicio: http://127.0.0.1:5173/. Swagger: http://localhost:8080/swagger-ui/index.
 
 ## Cuentas DEMO de Supabase
 
+Para la evaluación, utiliza los correos y las contraseñas de la tabla. La contraseña distingue mayúsculas y minúsculas: **L y B mayúsculas**.
+
 Estas cuentas históricas se verificaron iniciando sesión desde React contra el backend EFT conectado al proyecto Supabase existente el 13 de diciembre de 2026. La contraseña DEMO de las cinco es **`LosBros@duoc`** (B mayúscula). No es una contraseña de infraestructura. La variante `Losbros@duoc` corresponde al entorno local anterior y falla contra Supabase.
 
-| Cuenta | Correo | Rol | Sección comprobada |
-|---|---|---|---|
-| Cliente Duoc | `cliente.demo.boostlevel@duoc.cl` | CLIENTE | Perfil y catálogo |
-| Cliente normal | `cliente.prueba@gmail.com` | CLIENTE | Perfil e historial |
-| Vendedor histórico | `vendedor.boostlevel@gmail.com` | VENDEDOR | Productos y pedidos |
-| Vendedor de prueba | `vendedor.prueba.boostlevel@gmail.com` | VENDEDOR | Perfil, productos y pedidos |
-| Administrador | `admin.boostlevel@gmail.com` | ADMIN | Panel administrativo |
+| Cuenta | Correo | Contraseña DEMO | Rol | Sección comprobada |
+|---|---|---|---|---|
+| Cliente Duoc | `cliente.demo.boostlevel@duoc.cl` | `LosBros@duoc` | CLIENTE | Perfil y catálogo |
+| Cliente normal | `cliente.prueba@gmail.com` | `LosBros@duoc` | CLIENTE | Perfil e historial |
+| Vendedor histórico | `vendedor.boostlevel@gmail.com` | `LosBros@duoc` | VENDEDOR | Productos y pedidos |
+| Vendedor de prueba | `vendedor.prueba.boostlevel@gmail.com` | `LosBros@duoc` | VENDEDOR | Perfil, productos y pedidos |
+| Administrador | `admin.boostlevel@gmail.com` | `LosBros@duoc` | ADMIN | Panel administrativo |
 
 El beneficio Duoc corresponde al CLIENTE autenticado con correo `@duoc.cl`; el correo del vendedor histórico no es institucional.
 
